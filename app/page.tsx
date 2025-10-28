@@ -1,65 +1,191 @@
-import Image from "next/image";
+// app/page.tsx
+'use client';
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
 
-export default function Home() {
+interface Stats {
+  pacientes: number;
+  medicos: number;
+  consultasHoje: number;
+}
+
+export default function HomePage() {
+  const [stats, setStats] = useState<Stats>({
+    pacientes: 0,
+    medicos: 0,
+    consultasHoje: 0,
+  });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchStats();
+  }, []);
+
+  const fetchStats = async () => {
+    try {
+      setLoading(true);
+      
+      // Buscar dados para as estatísticas
+      const hoje = new Date().toISOString().split('T')[0];
+      
+      const [pacientesRes, medicosRes, consultasRes] = await Promise.all([
+        fetch('/api/pacientes'),
+        fetch('/api/medicos'),
+        fetch(`/api/consultas?data=${hoje}`)
+      ]);
+
+      const pacientesData = await pacientesRes.json();
+      const medicosData = await medicosRes.json();
+      const consultasData = await consultasRes.json();
+
+      setStats({
+        pacientes: pacientesData.data?.length || 0,
+        medicos: medicosData.data?.length || 0,
+        consultasHoje: consultasData.data?.length || 0,
+      });
+    } catch (error) {
+      console.error('Erro ao buscar estatísticas:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="container mx-auto p-6">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Carregando...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div className="container mx-auto p-6">
+      {/* Header Hero */}
+      <div className="text-center mb-12 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-2xl p-8 shadow-lg">
+        <h1 className="text-4xl md:text-5xl font-bold mb-4">
+          Clínica Saúde & Bem-estar
+        </h1>
+        <p className="text-xl md:text-2xl opacity-90 max-w-3xl mx-auto">
+          Sistema de Agendamento de Consultas
+        </p>
+        <p className="text-lg opacity-80 mt-4 max-w-2xl mx-auto">
+          Gerencie pacientes, médicos e agendamentos de forma simples e eficiente
+        </p>
+      </div>
+
+      {/* Estatísticas */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+        <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-100 text-center hover:shadow-xl transition-all duration-300">
+          <div className="text-4xl font-bold text-blue-600 mb-3">{stats.pacientes}</div>
+          <div className="text-3xl mb-3">👥</div>
+          <h3 className="text-lg font-semibold text-gray-800 mb-2">Pacientes Cadastrados</h3>
+          <p className="text-gray-600 text-sm mb-4">Total no sistema</p>
+          <Link 
+            href="/pacientes" 
+            className="inline-block bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg transition duration-200"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            Gerenciar
+          </Link>
         </div>
-      </main>
+
+        <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-100 text-center hover:shadow-xl transition-all duration-300">
+          <div className="text-4xl font-bold text-green-600 mb-3">{stats.medicos}</div>
+          <div className="text-3xl mb-3">🩺</div>
+          <h3 className="text-lg font-semibold text-gray-800 mb-2">Médicos Cadastrados</h3>
+          <p className="text-gray-600 text-sm mb-4">Total no sistema</p>
+          <Link 
+            href="/medicos" 
+            className="inline-block bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-lg transition duration-200"
+          >
+            Gerenciar
+          </Link>
+        </div>
+
+        <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-100 text-center hover:shadow-xl transition-all duration-300">
+          <div className="text-4xl font-bold text-purple-600 mb-3">{stats.consultasHoje}</div>
+          <div className="text-3xl mb-3">📅</div>
+          <h3 className="text-lg font-semibold text-gray-800 mb-2">Consultas Hoje</h3>
+          <p className="text-gray-600 text-sm mb-4">Agendadas para hoje</p>
+          <Link 
+            href="/agenda" 
+            className="inline-block bg-purple-500 hover:bg-purple-600 text-white px-6 py-2 rounded-lg transition duration-200"
+          >
+            Ver Agenda
+          </Link>
+        </div>
+      </div>
+
+      {/* Ações Rápidas */}
+      <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-8 shadow-lg border border-blue-100">
+        <h2 className="text-3xl font-bold text-gray-800 mb-8 text-center">Ações Rápidas</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <Link 
+            href="/agendamentos" 
+            className="bg-white p-6 rounded-xl shadow text-center hover:shadow-xl transition-all duration-300 border-2 border-transparent hover:border-blue-300 group"
+          >
+            <div className="text-4xl mb-4 group-hover:scale-110 transition-transform">📅</div>
+            <h3 className="font-semibold text-lg text-gray-800 mb-2">Agendar Consulta</h3>
+            <p className="text-gray-600 text-sm">Nova consulta</p>
+          </Link>
+          
+          <Link 
+            href="/pacientes" 
+            className="bg-white p-6 rounded-xl shadow text-center hover:shadow-xl transition-all duration-300 border-2 border-transparent hover:border-green-300 group"
+          >
+            <div className="text-4xl mb-4 group-hover:scale-110 transition-transform">👥</div>
+            <h3 className="font-semibold text-lg text-gray-800 mb-2">Cadastrar Paciente</h3>
+            <p className="text-gray-600 text-sm">Novo paciente</p>
+          </Link>
+          
+          <Link 
+            href="/medicos" 
+            className="bg-white p-6 rounded-xl shadow text-center hover:shadow-xl transition-all duration-300 border-2 border-transparent hover:border-purple-300 group"
+          >
+            <div className="text-4xl mb-4 group-hover:scale-110 transition-transform">🩺</div>
+            <h3 className="font-semibold text-lg text-gray-800 mb-2">Cadastrar Médico</h3>
+            <p className="text-gray-600 text-sm">Novo médico</p>
+          </Link>
+          
+          <Link 
+            href="/agenda" 
+            className="bg-white p-6 rounded-xl shadow text-center hover:shadow-xl transition-all duration-300 border-2 border-transparent hover:border-orange-300 group"
+          >
+            <div className="text-4xl mb-4 group-hover:scale-110 transition-transform">📋</div>
+            <h3 className="font-semibold text-lg text-gray-800 mb-2">Ver Agenda</h3>
+            <p className="text-gray-600 text-sm">Consultas do dia</p>
+          </Link>
+        </div>
+      </div>
+
+      {/* Informações do Sistema */}
+      <div className="mt-12 bg-white rounded-2xl p-8 shadow-lg border border-gray-100">
+        <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center">Sobre o Sistema</h2>
+        <div className="grid md:grid-cols-3 gap-6 text-center">
+          <div className="p-4">
+            <div className="text-3xl mb-3">⚡</div>
+            <h3 className="font-semibold text-lg mb-2">Rápido e Eficiente</h3>
+            <p className="text-gray-600">Agilize o agendamento de consultas</p>
+          </div>
+          <div className="p-4">
+            <div className="text-3xl mb-3">🔒</div>
+            <h3 className="font-semibold text-lg mb-2">Sistema Seguro</h3>
+            <p className="text-gray-600">Dados protegidos e organizados</p>
+          </div>
+          <div className="p-4">
+            <div className="text-3xl mb-3">📊</div>
+            <h3 className="font-semibold text-lg mb-2">Relatórios em Tempo Real</h3>
+            <p className="text-gray-600">Acompanhe estatísticas importantes</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Rodapé da Home */}
+      <div className="mt-8 text-center text-gray-500">
+        <p>© 2024 Clínica Saúde & Bem-estar - Desenvolvido com Next.js, TypeScript e MongoDB</p>
+      </div>
     </div>
   );
 }

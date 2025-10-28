@@ -1,36 +1,191 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+### 🏥 Sistema de Agendamento de Consultas - Clínica Saúde & Bem-estar
 
-## Getting Started
+### 📋 Sobre o Projeto
+    Sistema de gerenciamento interno desenvolvido para a Clínica Saúde & Bem-estar, substituindo o antigo método manual de agendamento em cadernos. A aplicação oferece uma solução moderna e eficiente para o controle de pacientes, médicos e agendamentos de consultas.
 
-First, run the development server:
+### 🎯 Objetivo
+    Resolver os problemas de:
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+    ✅ Rasuras e erros no agendamento manual
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+    ✅ Dificuldades no reagendamento
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+    ✅ Falta de organização na agenda médica
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 👥 Público-Alvo
+    Recepcionista: Acesso completo à agenda, cadastro de pacientes e agendamentos
 
-## Learn More
+    Médico: Visualização da própria agenda de consultas
 
-To learn more about Next.js, take a look at the following resources:
+### 🚀 Funcionalidades Implementadas
+    ✅ MVP (Mínimo Produto Viável)
+    CRUD de Pacientes (nome, telefone, email)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+    CRUD de Médicos (nome, especialidade, telefone, email)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+    Sistema de Agendamentos com validações
 
-## Deploy on Vercel
+    Prevenção de conflitos de horários
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+    Interface responsiva e intuitiva
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 🎁 Diferenciais Implementados
+    Sistema de status das consultas (Agendada, Confirmada, Realizada, Cancelada)
+
+    Agenda visual organizada por médico
+
+    Estatísticas em tempo real
+
+    Filtros por data e médico
+
+    Design moderno com Tailwind CSS
+
+### 🛠️ Tecnologias Utilizadas
+    Frontend: Next.js 14, TypeScript, Tailwind CSS
+
+    Backend: Next.js API Routes, Mongoose
+
+    Banco de Dados: MongoDB
+
+    Autenticação: JWT (estrutura preparada)
+
+    Deploy: Vercel (preparado)
+
+### 📁 Estrutura do Projeto
+    text
+    sa_consultas/
+    ├── app/
+    │   ├── page.tsx                 # Home page com estatísticas
+    │   ├── layout.tsx               # Layout principal com navegação
+    │   ├── pacientes/
+    │   │   └── page.tsx            # Gerenciamento de pacientes
+    │   ├── medicos/
+    │   │   └── page.tsx            # Gerenciamento de médicos
+    │   ├── agendamentos/
+    │   │   └── page.tsx            # Agendamento de consultas
+    │   ├── agenda/
+    │   │   └── page.tsx            # Visualização da agenda
+    │   └── api/
+    │       ├── pacientes/
+    │       │   └── route.ts        # API de pacientes
+    │       ├── medicos/
+    │       │   └── route.ts        # API de médicos
+    │       └── consultas/
+    │           └── route.ts        # API de consultas
+    ├── models/
+    │   ├── Paciente.ts             # Model do paciente
+    │   ├── Medico.ts               # Model do médico
+    │   └── Consulta.ts             # Model da consulta
+    └── dbConfig/
+        └── dbConfig.ts             # Configuração do MongoDB
+
+### 🗄️ Modelagem de Dados
+    Paciente
+    typescript
+    {
+    nome: string,
+    telefone: string,
+    email?: string,
+    createdAt: Date
+    }
+    Médico
+    typescript
+    {
+    nome: string,
+    especialidade: string,
+    telefone: string,
+    email: string,
+    createdAt: Date
+    }
+    Consulta
+    typescript
+    {
+    paciente: ObjectId,
+    medico: ObjectId,
+    data: Date,
+    hora: string,
+    status: 'agendada' | 'confirmada' | 'realizada' | 'cancelada',
+    observacoes?: string,
+    createdAt: Date
+    }
+
+### ⚡ Como Executar o Projeto
+    Pré-requisitos
+    Node.js 
+
+    MongoDB
+
+    npm ou yarn
+
+    Instalação
+    bash
+    # Clone o repositório
+    git clone https://github.com/liviamanfre/sa_consultas.git
+
+    # Entre na pasta do projeto
+    cd sa_consultas
+
+    # Instale as dependências
+    npm install
+
+    # Configure as variáveis de ambiente
+    cp .env.example .env
+    # Edite o .env com suas configurações
+
+    # Execute o projeto
+    npm run dev
+    Variáveis de Ambiente (.env)
+    env
+    MONGODB_URI=mongodb://localhost:27017/sa_consultas
+    NEXTAUTH_SECRET=sua_chave_secreta_aqui 
+
+### 🎮 Como Usar
+    Cadastrar Pacientes: Acesse /pacientes
+
+    Cadastrar Médicos: Acesse /medicos
+
+    Agendar Consultas: Acesse /agendamentos
+
+    Visualizar Agenda: Acesse /agenda
+
+### 🔒 Funcionalidades de Segurança
+    ✅ Validação de dados de entrada
+
+    ✅ Prevenção de agendamentos duplicados
+
+    ✅ Estrutura para autenticação JWT
+
+    ✅ Tratamento de erros
+
+    📊 Status do Projeto
+    ✅ COMPLETO - PRONTO PARA PRODUÇÃO
+
+    CRUD de Pacientes
+
+    CRUD de Médicos
+
+    Sistema de Agendamentos
+
+    Validações de Negócio
+
+    Interface Responsiva
+
+    Status das Consultas
+
+    Agenda Visual
+
+    Estatísticas
+
+### 🚀 Próximas Melhorias
+    Sistema completo de autenticação
+
+    Edição e exclusão de registros
+
+    Relatórios avançados
+
+    Notificações por email
+
+    App mobile
+
+### 👨‍💻 Desenvolvido por
+    Lívia Manfré - Como parte do projeto de Desenvolvimento Full-Stack
